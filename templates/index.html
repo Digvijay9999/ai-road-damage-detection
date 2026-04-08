@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InfraVision — Road & Rail Defect Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- Animated background -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">Infra<strong>Vision</strong></span>
+    </div>
+    <nav class="pill-badge">YOLOv8 · Road &amp; Rail AI</nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <p class="hero-eyebrow">AI-Powered Infrastructure Inspection</p>
+    <h1 class="hero-title">Detect <span class="accent">Defects</span> Instantly</h1>
+    <p class="hero-sub">
+      Choose a domain below — upload a road image or a railway track image.
+      Our YOLOv8 models will detect damage and defects in seconds.
+    </p>
+    <div class="stats-bar">
+      <div class="stat"><span class="stat-num">YOLOv8</span><span class="stat-label">Model</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num">2</span><span class="stat-label">Domains</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num">&lt;1s</span><span class="stat-label">Inference</span></div>
+    </div>
+  </section>
+
+  <!-- Two detector panels -->
+  <main class="detectors-grid">
+
+    <!-- ══════════ ROAD PANEL ══════════ -->
+    <div class="detector-card" id="roadCard">
+
+      <div class="card-header road-header">
+        <div class="card-icon">🛣️</div>
+        <div class="card-header-text">
+          <h2 class="card-title">Road Damage</h2>
+          <p class="card-sub">Potholes · Cracks · Alligator damage</p>
+        </div>
+        <span class="domain-pill road-pill">ROAD MODEL</span>
+      </div>
+
+      <div class="upload-zone road-zone" id="roadUploadZone">
+        <input type="file" id="roadFileInput" accept="image/*" hidden />
+        <div class="upload-idle" id="roadIdle">
+          <div class="upload-icon-wrap road-icon-wrap">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="8" y="36" width="48" height="20" rx="4" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 3"/>
+              <path d="M32 8L32 36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M20 20L32 8L44 20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="upload-label">Drop road image here</p>
+          <button class="btn-browse road-browse" id="roadBrowseBtn">Browse File</button>
+          <p class="upload-formats">PNG · JPG · JPEG · Max 16MB</p>
+        </div>
+        <div class="upload-preview hidden" id="roadPreview">
+          <img id="roadPreviewImg" src="" alt="Road preview" />
+          <button class="btn-change" id="roadChangeBtn">⟳ Change</button>
+        </div>
+      </div>
+
+      <button class="btn-analyse road-analyse" id="roadAnalyseBtn" disabled>
+        <span>Analyse Road Image</span><span class="btn-arrow">→</span>
+      </button>
+
+      <div class="loading hidden" id="roadLoading">
+        <div class="spinner-ring road-spinner"><div></div><div></div><div></div><div></div></div>
+        <p class="loading-label">Detecting road damage…</p>
+      </div>
+
+      <div class="results hidden" id="roadResults">
+        <div class="results-header">
+          <h3 class="results-title">Road Results</h3>
+          <span class="results-badge road-badge" id="roadBadge">0 objects</span>
+        </div>
+        <div class="results-grid">
+          <div class="result-image-wrap">
+            <img id="roadResultImg" src="" alt="Road result" />
+            <div class="result-img-label road-img-label">🛣️ ROAD · ANNOTATED</div>
+          </div>
+          <div class="detections-panel">
+            <p class="detections-empty hidden" id="roadEmpty">No defects detected.</p>
+            <ul class="detections-list" id="roadDetectionsList"></ul>
+          </div>
+        </div>
+        <button class="btn-reset" id="roadResetBtn">↩ Analyse Another Road Image</button>
+      </div>
+
+      <div class="error-box hidden" id="roadError">
+        <span class="error-icon">⚠</span><span id="roadErrorMsg">Something went wrong.</span>
+      </div>
+    </div>
+
+    <!-- ══════════ RAILWAY PANEL ══════════ -->
+    <div class="detector-card" id="railCard">
+
+      <div class="card-header rail-header">
+        <div class="card-icon">🛤️</div>
+        <div class="card-header-text">
+          <h2 class="card-title">Railway Defects</h2>
+          <p class="card-sub">Rail cracks · Joint defects · Surface damage</p>
+        </div>
+        <span class="domain-pill rail-pill">RAIL MODEL</span>
+      </div>
+
+      <div class="upload-zone rail-zone" id="railUploadZone">
+        <input type="file" id="railFileInput" accept="image/*" hidden />
+        <div class="upload-idle" id="railIdle">
+          <div class="upload-icon-wrap rail-icon-wrap">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="8" y="36" width="48" height="20" rx="4" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 3"/>
+              <path d="M32 8L32 36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M20 20L32 8L44 20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="upload-label">Drop railway image here</p>
+          <button class="btn-browse rail-browse" id="railBrowseBtn">Browse File</button>
+          <p class="upload-formats">PNG · JPG · JPEG · Max 16MB</p>
+        </div>
+        <div class="upload-preview hidden" id="railPreview">
+          <img id="railPreviewImg" src="" alt="Rail preview" />
+          <button class="btn-change" id="railChangeBtn">⟳ Change</button>
+        </div>
+      </div>
+
+      <button class="btn-analyse rail-analyse" id="railAnalyseBtn" disabled>
+        <span>Analyse Railway Image</span><span class="btn-arrow">→</span>
+      </button>
+
+      <div class="loading hidden" id="railLoading">
+        <div class="spinner-ring rail-spinner"><div></div><div></div><div></div><div></div></div>
+        <p class="loading-label">Detecting railway defects…</p>
+      </div>
+
+      <div class="results hidden" id="railResults">
+        <div class="results-header">
+          <h3 class="results-title">Railway Results</h3>
+          <span class="results-badge rail-badge" id="railBadge">0 objects</span>
+        </div>
+        <div class="results-grid">
+          <div class="result-image-wrap">
+            <img id="railResultImg" src="" alt="Rail result" />
+            <div class="result-img-label rail-img-label">🛤️ RAIL · ANNOTATED</div>
+          </div>
+          <div class="detections-panel">
+            <p class="detections-empty hidden" id="railEmpty">No defects detected.</p>
+            <ul class="detections-list" id="railDetectionsList"></ul>
+          </div>
+        </div>
+        <button class="btn-reset" id="railResetBtn">↩ Analyse Another Railway Image</button>
+      </div>
+
+      <div class="error-box hidden" id="railError">
+        <span class="error-icon">⚠</span><span id="railErrorMsg">Something went wrong.</span>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <span>Built with YOLOv8 · Flask · ❤️ &nbsp;|&nbsp; Road &amp; Railway Defect Detection</span>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+names:
+- railway_track
+nc: 1
+path: C:\Users\omkar\OneDrive\Desktop\road_rail_detector\dataset\railway_dataset
+train: train/images
+val: valid/images

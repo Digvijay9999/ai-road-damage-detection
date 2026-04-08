@@ -1,0 +1,9 @@
+names:
+- D00
+- D10
+- D20
+- D40
+nc: 4
+path: C:\Users\omkar\OneDrive\Desktop\road_rail_detector\dataset\road_dataset
+train: train/images
+val: valid/images
